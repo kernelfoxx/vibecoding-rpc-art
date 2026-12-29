@@ -24,7 +24,8 @@ ICON = "https://claude.ai/apple-touch-icon.png"
 ART_BASE = "https://raw.githubusercontent.com/kernelfoxx/vibecoding-rpc-art/main/art"  # empty = plain icon
 POLL = 15               # seconds between updates (Discord dislikes faster ones)
 IDLE_AFTER = 5 * 60     # no activity for this long: "on a break"
-HIDE_AFTER = 30 * 60    # and after this long the status disappears
+NEW_SESSION = 30 * 60   # the timer starts over after a pause this long
+RESEND = 60             # repeat an unchanged status, so it returns after Discord restarts
 
 LOGS = Path.home() / ".claude" / "projects"
 CONFIG = Path(__file__).with_name("config.json")
@@ -116,15 +117,17 @@ def short(n: int) -> str:
 class Stats:
     def __init__(self):
         self.offsets = {}
+        self.last = self.start = 0.0
+        self.born = time.time()
+        self.model = ""
+        self.action = "think"
         self.reset()
 
     def reset(self):
+        """A new day: counters start from zero."""
         self.day = datetime.now().date()
         self.tokens = {}     # message id -> output tokens (ids repeat in the log)
         self.edits = set()
-        self.last = self.start = 0.0
-        self.model = ""
-        self.action = "think"
 
     def poll(self):
         if datetime.now().date() != self.day:
@@ -165,7 +168,7 @@ class Stats:
             events.append((ts, event))
 
     def _apply(self, ts, event):
-        if ts - self.last > HIDE_AFTER:
+        if ts - self.last > NEW_SESSION:
             self.start = ts  # the timer restarts after a long pause
         self.last = max(self.last, ts)
         msg = event.get("message") or {}
@@ -194,8 +197,6 @@ class Stats:
 
     def presence(self):
         quiet = time.time() - self.last
-        if quiet > HIDE_AFTER:
-            return None
         text = TEXTS[current_lang()]
         action = "idle" if quiet > IDLE_AFTER else self.action
         model = pretty_model(self.model)
@@ -205,7 +206,7 @@ class Stats:
         return {
             "details": f"{text[action]} · {model}",
             "state": state,
-            "start": int(self.start),
+            "start": int((self.last or self.born) if action == "idle" else self.start),
             "large_image": f"{ART_BASE}/{SCENES[action]}.gif" if ART_BASE else ICON,
             "large_text": f"Claude {model}" if model != "Claude" else model,
         }
@@ -242,16 +243,17 @@ def main():
         print("Already running")
         return
     rpc = connect()
-    shown = None
+    shown, sent = None, 0.0
     try:
         while True:
             stats.poll()
             current = stats.presence()
-            if current != shown:
+            if current != shown or time.time() - sent > RESEND:
                 try:
-                    rpc.update(**current) if current else rpc.clear()
-                    shown = current
-                    print(f"{current['details']} | {current['state']}" if current else "Status hidden", flush=True)
+                    rpc.update(**current)
+                    if current != shown:
+                        print(f"{current['details']} | {current['state']}", flush=True)
+                    shown, sent = current, time.time()
                 except Exception as e:
                     print(f"Connection lost ({e!r})", flush=True)
                     time.sleep(POLL)

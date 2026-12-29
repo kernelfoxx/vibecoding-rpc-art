@@ -15,7 +15,7 @@ Discord status that shows what Claude Code is doing right now, with an animated 
 - **Live data.** Current activity, model, tokens written today and the number of file edits.
 - **All local chats at once.** Every Claude Code session on this computer is counted, new ones are picked up automatically.
 - **Three languages.** English, Russian and Ukrainian, switchable without a restart.
-- **Quiet when you are.** After 5 minutes the mascot falls asleep, after 30 the status disappears.
+- **Always on your profile.** After 5 quiet minutes the mascot falls asleep and the timer shows for how long. It wakes up when you come back.
 - **Private.** Project names, file names and chat text never go to Discord.
 
 ## Mascot
@@ -80,7 +80,7 @@ Do not move the folder afterwards. If you do, run the first command again.
 ## If something is wrong
 
 **No status in the profile**<br>
-In Discord settings, find the activity privacy section and allow sharing your activity. Then send Claude Code any message: after 30 quiet minutes the status is hidden.
+In Discord settings, find the activity privacy section and allow sharing your activity. Also check that you are not set to Invisible.
 
 **`Discord is unavailable`**<br>
 Open the desktop app. The browser version does not support this. The script reconnects by itself.
