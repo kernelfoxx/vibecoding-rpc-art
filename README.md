@@ -39,6 +39,8 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+**The Application ID is already in the code**, so you do not need to create anything in Discord: download, run, done. It is a public ID, not a password, and it gives no access to anyone's account.
+
 Discord should be open. `Connected to Discord` in the console means it works. Stop it with Ctrl+C.
 
 ## Language
@@ -71,7 +73,7 @@ Do not move the folder afterwards. If you do, run the first command again.
 
 ## Customise
 
-- **Your own name in the header.** Create an application in the [Discord Developer Portal](https://discord.com/developers/applications): its name appears after “Playing”. Put its Application ID into `CLIENT_ID` in `main.py`.
+- **Your own name in the header (optional).** The built-in ID shows “Vibecoding”. To change it, create an application in the [Discord Developer Portal](https://discord.com/developers/applications): its name appears after “Playing”. Put its Application ID into `CLIENT_ID` in `main.py`.
 - **Texts.** Edit `TEXTS` in `main.py`.
 - **Mascot.** Edit `make_art.py`, then run `pip install pillow` and `python make_art.py`. Upload the GIFs somewhere public and put the folder address into `ART_BASE`: Discord cannot load images from your disk.
 

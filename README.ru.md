@@ -39,6 +39,8 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+**Application ID уже вписан в код**, создавать в Discord ничего не нужно: скачал, запустил, работает. Это публичный ID, а не пароль, доступа к чьему-либо аккаунту он не даёт.
+
 Discord должен быть открыт. Если в консоли появилось `Connected to Discord`, всё работает. Остановить: Ctrl+C.
 
 ## Язык
@@ -71,7 +73,7 @@ powershell -ExecutionPolicy Bypass -File autostart.ps1 -Remove
 
 ## Настройка под себя
 
-- **Своё название в шапке.** Создай приложение на [Discord Developer Portal](https://discord.com/developers/applications): его имя будет после «Играет в». Впиши его Application ID в `CLIENT_ID` в `main.py`.
+- **Своё название в шапке (по желанию).** Со встроенным ID там «Vibecoding». Чтобы поменять, создай приложение на [Discord Developer Portal](https://discord.com/developers/applications): его имя будет после «Играет в». Впиши его Application ID в `CLIENT_ID` в `main.py`.
 - **Тексты.** Меняются в `TEXTS` в `main.py`.
 - **Маскот.** Поправь `make_art.py`, затем выполни `pip install pillow` и `python make_art.py`. Выложи гифки в открытый доступ и впиши адрес папки в `ART_BASE`: с твоего диска Discord картинки не загрузит.
 
