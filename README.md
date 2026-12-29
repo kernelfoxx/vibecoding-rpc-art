@@ -102,3 +102,5 @@ Claude Code keeps session logs in `~/.claude/projects`. Every 15 seconds the scr
 ---
 
 Unofficial fan project. Not affiliated with Anthropic or Discord.
+
+License: [MIT](LICENSE).

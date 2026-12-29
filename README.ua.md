@@ -102,3 +102,5 @@ Claude Code зберігає логи сесій у `~/.claude/projects`. Раз
 ---
 
 Неофіційний фанатський проєкт. Не пов’язаний з Anthropic і Discord.
+
+Ліцензія: [MIT](LICENSE).
