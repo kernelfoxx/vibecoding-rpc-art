@@ -30,6 +30,16 @@
 
 ## Установка
 
+### Просто
+
+1. Скачай **[VibecodingRPC.exe](https://github.com/kernelfoxx/vibecoding-rpc-art/releases/latest/download/VibecodingRPC.exe)**.
+2. Положи в папку, где он будет лежать постоянно, и открой при запущенном Discord. Python не нужен.
+3. Возле часов появится иконка с маскотом (может спрятаться за стрелкой **^**). Нажми на неё, чтобы сменить язык, включить автозапуск или выйти.
+
+Windows может написать «Система Windows защитила ваш компьютер», потому что у файла нет платной подписи. Если доверяешь проекту, нажми **Подробнее → Выполнить в любом случае**. Файл собирает из этого кода [GitHub Actions](https://github.com/kernelfoxx/vibecoding-rpc-art/actions), а его SHA-256 есть на [странице релиза](https://github.com/kernelfoxx/vibecoding-rpc-art/releases/latest).
+
+### Из исходников
+
 Нужны Windows, [Python 3.9+](https://www.python.org/downloads/) (в установщике поставь галочку **Add python.exe to PATH**), [Git](https://git-scm.com/downloads), приложение Discord и Claude Code.
 
 ```powershell
@@ -45,7 +55,7 @@ Discord должен быть открыт. Если в консоли появ�
 
 ## Язык
 
-По умолчанию язык берётся из Windows. Поменять:
+Нажми на иконку возле часов и выбери язык. Если запускаешь из исходников, можно и так:
 
 ```powershell
 python main.py --lang en
@@ -57,7 +67,7 @@ python main.py --lang ua
 
 ## Автозапуск с Windows
 
-Добавляет статус в автозагрузку и сразу запускает его без окна консоли:
+Включается в меню иконки возле часов. Если запускаешь из исходников, то же самое делает этот скрипт, и он сразу запускает статус без окна консоли:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File autostart.ps1
@@ -95,7 +105,7 @@ powershell -ExecutionPolicy Bypass -File autostart.ps1 -Remove
 Их логов нет на твоём компьютере, поэтому скрипт их не видит. С чатами на claude.ai то же самое.
 
 **Запустился с Windows, но молчит**<br>
-Загляни в `rpc.log` рядом с `main.py`.
+Загляни в `rpc.log` рядом с `main.py`. Если у тебя `.exe`, он лежит в `%LOCALAPPDATA%\VibecodingRPC`.
 
 ## Как это работает
 

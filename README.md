@@ -30,6 +30,16 @@ Discord status that shows what Claude Code is doing right now, with an animated 
 
 ## Installation
 
+### The easy way
+
+1. Download **[VibecodingRPC.exe](https://github.com/kernelfoxx/vibecoding-rpc-art/releases/latest/download/VibecodingRPC.exe)**.
+2. Put it into a folder where it can stay and open it while Discord is running. No Python needed.
+3. The mascot icon appears next to the clock (maybe behind the **^** arrow). Click it to change the language, start with Windows or quit.
+
+Windows may say “Windows protected your PC”, because the file is not signed with a paid certificate. If you trust the project, click **More info → Run anyway**. The file is built from this code by [GitHub Actions](https://github.com/kernelfoxx/vibecoding-rpc-art/actions), and its SHA-256 is on the [release page](https://github.com/kernelfoxx/vibecoding-rpc-art/releases/latest).
+
+### From source
+
 You need Windows, [Python 3.9+](https://www.python.org/downloads/) (tick **Add python.exe to PATH** in the installer), [Git](https://git-scm.com/downloads), the Discord desktop app and Claude Code.
 
 ```powershell
@@ -45,7 +55,7 @@ Discord should be open. `Connected to Discord` in the console means it works. St
 
 ## Language
 
-By default the language follows Windows. To change it:
+Click the icon next to the clock and pick a language. When running from source, this works too:
 
 ```powershell
 python main.py --lang en
@@ -57,7 +67,7 @@ The choice is remembered. If the status is already running, it switches within 1
 
 ## Start with Windows
 
-Adds the status to startup and launches it without a console window:
+Turn it on in the menu of the icon next to the clock. When running from source, this script does the same and starts the status without a console window:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File autostart.ps1
@@ -95,7 +105,7 @@ Hover over it.
 Their logs are not on your computer, so the script cannot see them. The same goes for claude.ai chats.
 
 **Started with Windows, but silent**<br>
-Look into `rpc.log` next to `main.py`.
+Look into `rpc.log` next to `main.py`. If you use the `.exe`, it is in `%LOCALAPPDATA%\VibecodingRPC`.
 
 ## How it works
 

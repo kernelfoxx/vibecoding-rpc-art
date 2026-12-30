@@ -9,15 +9,20 @@ the counters go to Discord: no project names, file names or chat text.
 """
 
 import argparse
+import asyncio
 import ctypes
 import json
+import os
 import re
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
 from pypresence import Presence
+
+import tray
 
 CLIENT_ID = "1587505571769098395"
 ICON = "https://claude.ai/apple-touch-icon.png"
@@ -28,7 +33,9 @@ NEW_SESSION = 30 * 60   # the timer starts over after a pause this long
 RESEND = 60             # repeat an unchanged status, so it returns after Discord restarts
 
 LOGS = Path.home() / ".claude" / "projects"
-CONFIG = Path(__file__).with_name("config.json")
+# the .exe unpacks into a temporary folder, so its settings live in the user's profile
+DATA = Path(os.environ["LOCALAPPDATA"]) / "VibecodingRPC" if tray.FROZEN else tray.HERE
+CONFIG = DATA / "config.json"
 
 EDIT_TOOLS = {"Edit", "Write", "NotebookEdit"}
 ACTIONS = {
@@ -50,6 +57,9 @@ SCENES = {
 }
 TEXTS = {
     "en": {
+        "language": "Language", "autostart": "Start with Windows", "quit": "Quit",
+        "offline": "Waiting for Discord", "hello": "The status is on. This icon has the language, startup and quit settings.",
+        "running": "Already running: look for the icon next to the clock.",
         "code": "Writing code",
         "run": "Running commands",
         "read": "Reading code",
@@ -62,6 +72,9 @@ TEXTS = {
         "edits": "edits: {}",
     },
     "ru": {
+        "language": "Язык", "autostart": "Запускать с Windows", "quit": "Выйти",
+        "offline": "Жду Discord", "hello": "Статус включён. В меню этой иконки язык, автозапуск и выход.",
+        "running": "Уже запущено: ищи иконку возле часов.",
         "code": "Пишет код",
         "run": "Гоняет команды",
         "read": "Читает код",
@@ -74,6 +87,9 @@ TEXTS = {
         "edits": "правок: {}",
     },
     "ua": {
+        "language": "Мова", "autostart": "Запускати з Windows", "quit": "Вийти",
+        "offline": "Чекаю на Discord", "hello": "Статус увімкнено. У меню цієї іконки мова, автозапуск і вихід.",
+        "running": "Уже запущено: шукай іконку біля годинника.",
         "code": "Пише код",
         "run": "Ганяє команди",
         "read": "Читає код",
@@ -86,6 +102,9 @@ TEXTS = {
         "edits": "правок: {}",
     },
 }
+
+
+NAMES = {"en": "English", "ru": "Русский", "ua": "Українська"}
 
 
 def current_lang() -> str:
@@ -212,16 +231,64 @@ class Stats:
         }
 
 
-def connect() -> Presence:
-    while True:
-        try:
-            rpc = Presence(CLIENT_ID)
-            rpc.connect()
-            print("Connected to Discord", flush=True)
-            return rpc
-        except Exception as e:
-            print(f"Discord is unavailable ({e!r}), retrying in {POLL}s", flush=True)
-            time.sleep(POLL)
+class Status(threading.Thread):
+    """Keeps Discord up to date in the background."""
+
+    def __init__(self, on_change):
+        super().__init__(daemon=True)
+        self.on_change = on_change          # called with the status text, None while Discord is away
+        self.stopping = threading.Event()
+        self.poke = threading.Event()       # update right now
+
+    def stop(self):
+        self.stopping.set()
+        self.poke.set()
+        self.join(5)
+
+    def pause(self):
+        self.poke.wait(POLL)
+        self.poke.clear()
+
+    def connect(self):
+        while not self.stopping.is_set():
+            try:
+                rpc = Presence(CLIENT_ID)
+                rpc.connect()
+                print("Connected to Discord", flush=True)
+                return rpc
+            except Exception as e:
+                print(f"Discord is unavailable ({e!r}), retrying in {POLL}s", flush=True)
+                self.on_change(None)
+                self.pause()
+
+    def run(self):
+        asyncio.set_event_loop(asyncio.new_event_loop())        # pypresence needs one in this thread
+        stats, rpc, shown, sent = Stats(), self.connect(), None, 0.0
+        while not self.stopping.is_set():
+            try:
+                stats.poll()
+                current = stats.presence()
+                if current != shown or time.time() - sent > RESEND:
+                    rpc.update(**current)
+                    if current != shown:
+                        print(f"{current['details']} | {current['state']}", flush=True)
+                        self.on_change(f"{current['details']}\n{current['state']}")
+                    shown, sent = current, time.time()
+            except Exception as e:
+                print(f"Connection lost ({e!r})", flush=True)
+                self.pause()
+                rpc, shown = self.connect(), None
+                continue
+            self.pause()
+        if rpc:
+            try:
+                rpc.close()
+            except Exception:
+                pass
+
+
+def save_lang(lang):
+    CONFIG.write_text(json.dumps({"lang": lang}), encoding="utf-8")
 
 
 def main():
@@ -230,48 +297,51 @@ def main():
     parser.add_argument("--dry", action="store_true", help="print the status without Discord")
     args = parser.parse_args()
     if args.lang:
-        CONFIG.write_text(json.dumps({"lang": args.lang}), encoding="utf-8")
-    stats = Stats()
+        save_lang(args.lang)
     if args.dry:
+        stats = Stats()
         stats.poll()
         print(stats.presence())
         return
     # a second copy would fight the first one over the status
-    lock = ctypes.WinDLL("kernel32", use_last_error=True)
-    lock.CreateMutexW(None, False, "vibecoding-rpc")
+    tray.kernel32.CreateMutexW(None, False, "vibecoding-rpc")
     if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
         print("Already running")
+        if tray.FROZEN:
+            tray.user32.MessageBoxW(None, TEXTS[current_lang()]["running"], "Vibecoding RPC", 0x40)
         return
-    rpc = connect()
-    shown, sent = None, 0.0
-    try:
-        while True:
-            stats.poll()
-            current = stats.presence()
-            if current != shown or time.time() - sent > RESEND:
-                try:
-                    rpc.update(**current)
-                    if current != shown:
-                        print(f"{current['details']} | {current['state']}", flush=True)
-                    shown, sent = current, time.time()
-                except Exception as e:
-                    print(f"Connection lost ({e!r})", flush=True)
-                    time.sleep(POLL)
-                    rpc, shown = connect(), None
-                    continue
-            time.sleep(POLL)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        try:
-            rpc.close()
-        except Exception:
-            pass
+
+    first_run = not CONFIG.exists()
+
+    def set_lang(lang):
+        save_lang(lang)
+        status.poke.set()
+
+    def menu():
+        t, lang, auto = TEXTS[current_lang()], current_lang(), tray.startup_link().exists()
+        return [
+            ("Vibecoding RPC", None),
+            None,
+            (t["language"], [(name, lambda k=key: set_lang(k), key == lang) for key, name in NAMES.items()]),
+            (t["autostart"], lambda: tray.set_autostart(not auto), auto),
+            None,
+            (t["quit"], icon.close),
+        ]
+
+    icon = tray.Tray("Vibecoding RPC", menu)
+    status = Status(lambda text: icon.tip(text or TEXTS[current_lang()]["offline"]))
+    status.start()
+    if tray.FROZEN and first_run:
+        save_lang(current_lang())
+        icon.notify(TEXTS[current_lang()]["hello"])
+    icon.run()
+    status.stop()
 
 
 if __name__ == "__main__":
-    if sys.stdout is None:  # pythonw has no console, log to a file
-        sys.stdout = sys.stderr = open(Path(__file__).with_name("rpc.log"), "w", encoding="utf-8", buffering=1)
+    DATA.mkdir(parents=True, exist_ok=True)
+    if sys.stdout is None:  # no console, log to a file
+        sys.stdout = sys.stderr = open(DATA / "rpc.log", "w", encoding="utf-8", buffering=1)
     else:
         sys.stdout.reconfigure(encoding="utf-8")
     main()

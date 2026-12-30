@@ -1,3 +1,6 @@
 __pycache__/
 config.json
 rpc.log
+build/
+dist/
+*.spec

@@ -30,6 +30,16 @@
 
 ## Встановлення
 
+### Просто
+
+1. Завантаж **[VibecodingRPC.exe](https://github.com/kernelfoxx/vibecoding-rpc-art/releases/latest/download/VibecodingRPC.exe)**.
+2. Поклади в теку, де він лежатиме постійно, і відкрий, коли Discord запущено. Python не потрібен.
+3. Біля годинника з’явиться іконка з маскотом (може сховатися за стрілкою **^**). Натисни на неї, щоб змінити мову, увімкнути автозапуск або вийти.
+
+Windows може написати, що захистила ваш комп’ютер, бо файл не має платного підпису. Якщо довіряєш проєкту, натисни **Докладніше → Усе одно запустити**. Файл збирає з цього коду [GitHub Actions](https://github.com/kernelfoxx/vibecoding-rpc-art/actions), а його SHA-256 є на [сторінці релізу](https://github.com/kernelfoxx/vibecoding-rpc-art/releases/latest).
+
+### З вихідного коду
+
 Потрібні Windows, [Python 3.9+](https://www.python.org/downloads/) (в інсталяторі постав галочку **Add python.exe to PATH**), [Git](https://git-scm.com/downloads), застосунок Discord і Claude Code.
 
 ```powershell
@@ -45,7 +55,7 @@ Discord має бути відкритий. Якщо в консолі з’яв
 
 ## Мова
 
-Типово мова береться з Windows. Змінити:
+Натисни на іконку біля годинника й вибери мову. Якщо запускаєш із вихідного коду, можна й так:
 
 ```powershell
 python main.py --lang en
@@ -57,7 +67,7 @@ python main.py --lang ua
 
 ## Автозапуск із Windows
 
-Додає статус до автозавантаження й одразу запускає його без вікна консолі:
+Вмикається в меню іконки біля годинника. Якщо запускаєш із вихідного коду, те саме робить цей скрипт, і він одразу запускає статус без вікна консолі:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File autostart.ps1
@@ -95,7 +105,7 @@ powershell -ExecutionPolicy Bypass -File autostart.ps1 -Remove
 Їхніх логів немає на твоєму комп’ютері, тому скрипт їх не бачить. З чатами на claude.ai те саме.
 
 **Запустився з Windows, але мовчить**<br>
-Зазирни в `rpc.log` поруч із `main.py`.
+Зазирни в `rpc.log` поруч із `main.py`. Якщо в тебе `.exe`, він лежить у `%LOCALAPPDATA%\VibecodingRPC`.
 
 ## Як це працює
 
